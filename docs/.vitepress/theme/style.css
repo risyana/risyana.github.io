@@ -1,0 +1,62 @@
+/* refined color palette & variables */
+:root {
+  --vp-c-brand: #3451b2;
+  --vp-c-brand-light: #526dd6;
+  --vp-c-brand-dark: #203a94;
+  --vp-c-bg-soft: #f8faff;
+
+  --color-primary: #3451b2;
+  --color-secondary: #647acb;
+  --color-accent: #ffae00;
+  /* Subtle accent for tiny details */
+
+  --color-text-main: #2c3e50;
+  --color-text-light: #607d8b;
+
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-hover: 0 12px 20px rgba(52, 81, 178, 0.15);
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+}
+
+.dark {
+  --vp-c-bg: #2e3442;
+  --vp-c-bg-soft: #272930;
+  --color-text-main: #e2e2e2;
+  --color-text-light: #a3b3bc;
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Global Transition */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* Stagger animation utilities */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeInUp 0.5s ease-out forwards;
+  opacity: 0;
+}

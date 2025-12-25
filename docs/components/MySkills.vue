@@ -20,54 +20,98 @@ const skills: SkillCategory = {
 
 <template>
     <main class="page">
-        <h3>General</h3>
-
-        <div class="skills">
-            <div v-for="soft in skills.soft" :key="soft">
-                {{ soft }}
+        <section class="skill-section animate-fade-up" style="animation-delay: 100ms;">
+            <h3 class="section-header">
+                <span class="icon">💡</span> Soft Skills
+            </h3>
+            <div class="skills-grid">
+                <div class="skill-chip soft" v-for="soft in skills.soft" :key="soft">
+                    {{ soft }}
+                </div>
             </div>
-        </div>
+        </section>
 
-        <h3>Technology / tools</h3>
-
-        <div class="skills">
-            <div v-for="technical in skills.technical" :key="technical">
-                {{ technical }}
+        <section class="skill-section animate-fade-up" style="animation-delay: 200ms;">
+            <h3 class="section-header">
+                <span class="icon">🛠️</span> Technical Stack
+            </h3>
+            <div class="skills-grid">
+                <div class="skill-chip tech" v-for="technical in skills.technical" :key="technical">
+                    {{ technical }}
+                </div>
             </div>
-        </div>
+        </section>
 
     </main>
 </template>
 
 <style scoped>
-.skills {
+.page {
+    margin: 0 auto;
+    padding: 20px 0;
+}
+
+.skill-section {
+    margin-bottom: 40px;
+}
+
+.section-header {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-text-main);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icon {
+    font-size: 1.2em;
+}
+
+.skills-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 12px;
 }
 
-.skills div {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    display: inline-block;
-    background-color: #e2eaff;
-    color: #3451b2;
-    border: 1px solid #3451b2;
-    padding: 6px 9px;
-    font-size: 16px;
-    border-radius: 3px;
+.skill-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: 50px;
+    /* Pillow shape */
+    transition: all 0.2s ease;
+    cursor: default;
+    background-color: var(--vp-c-bg-soft);
+    border: 1px solid transparent;
+    color: var(--color-text-main);
+    box-shadow: var(--shadow-sm);
 }
 
-.skills div:hover {
-    background-color: #e0e0e0;
+.skill-chip:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: var(--shadow-md);
 }
 
-h3 {
-    margin: 20px 0;
-    font-size: 18px;
-    color: #98989f;
+/* Specific styles for Soft vs Tech */
+/* Specific styles for Soft vs Tech - both using soft style now per request */
+.skill-chip.soft,
+.skill-chip.tech {
+    border-color: rgba(96, 125, 139, 0.2);
 }
 
-.page {
-    margin: auto;
+.skill-chip.soft:hover,
+.skill-chip.tech:hover {
+    background-color: #f0f4f8;
+    border-color: #b0bec5;
+}
+
+:global(.dark) .skill-chip.soft:hover,
+:global(.dark) .skill-chip.tech:hover {
+    background-color: #2c3e50;
+    border-color: #546e7a;
 }
 </style>

@@ -42,125 +42,167 @@ onMounted(() => {
 
 <template>
     <main class="page">
-        <h3>Portfolio</h3>
+        <h3 class="section-title">Project Portfolio</h3>
 
-        <div v-if="isFetching">Fetching data</div>
-        <div v-else class="container">
-            <div class="portfolio" v-for="portfolio in portfolios" :key="portfolio">
-                <a class="title" target="_blank" :href="portfolio.url">{{ portfolio.name }}</a>
-                <p class="desc">"{{ portfolio.desc }}"</p>
-                <div class="tech">
-                    <span class="tech-item" v-for="(tech, index) in portfolio.tech.split(',')" :key="index">
-                        {{ tech }}
-                    </span>
-                </div>
-                <hr />
-                <span>code: <a :href="portfolio.github" target="_blank">{{ portfolio.github }}</a></span>
-            </div>
+        <div v-if="isFetching" class="loading">
+            <span class="loader"></span> Loading projects...
         </div>
 
+        <div v-else class="portfolio-grid">
+            <div class="portfolio-card animate-fade-up" v-for="(portfolio, index) in portfolios" :key="portfolio.name"
+                :style="{ animationDelay: `${index * 100}ms` }">
+                <div class="card-header">
+                    <a class="project-title" target="_blank" :href="portfolio.url">
+                        {{ portfolio.name }}
+                        <span class="external-icon">↗</span>
+                    </a>
+                </div>
 
+                <p class="desc">{{ portfolio.desc }}</p>
+
+                <div class="tech-stack">
+                    <span class="tech-tag" v-for="(tech, idx) in portfolio.tech.split(',')" :key="idx">
+                        {{ tech.trim() }}
+                    </span>
+                </div>
+
+                <div class="card-footer">
+                    <a :href="portfolio.github" target="_blank" class="github-link">
+                        <span class="icon-github"></span> View Code
+                    </a>
+                </div>
+            </div>
+        </div>
     </main>
 </template>
 
 <style scoped>
-.container {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.container .portfolio {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    background-color: #f9f9f9;
-    width: 30%;
-}
-
-@media (max-width: 599px) {
-    .container {
-        flex-direction: column;
-        gap: 9px;
-        align-items: stretch;
-    }
-
-    .container .portfolio {
-        width: 99%;
-    }
-}
-
-.container .portfolio div.tech {
-    margin-top: 10px;
-    font-size: 15px;
-    color: #555;
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-}
-
-.container .portfolio div.tech span.tech-item {
-    display: inline-block;
-    background-color: #e2eaff;
-    color: #3451b2;
-    border: 1px solid #3451b2;
-    font-size: 14px;
-    padding: 2px 5px;
-    margin-right: 5px;
-    border-radius: 3px;
-}
-
-.container .portfolio div.tech span.tech-item:last-child {
-    margin-right: 0;
-}
-
-.container .portfolio a.title {
-    font-size: 18px;
-    font-weight: bold;
-    color: #3451b2;
-}
-
-.container .portfolio a {
-    color: #3451b2;
-    text-decoration: none;
-}
-
-.container .portfolio a:hover {
-    text-decoration: underline;
-}
-
-.container .portfolio p {
-    margin: 0;
-    color: #333;
-}
-
-.container .portfolio p.desc {
-    font-size: 14px;
-    margin: 0;
-    color: #333;
-}
-
-.container .portfolio hr {
-    margin: 10px 0;
-    border: 0;
-    border-top: 1px solid #ccc;
-}
-
-.container .portfolio span {
-    font-size: 14px;
-    color: #555;
-    word-break: break-word;
-    white-space: normal;
-}
-
-h3 {
-    margin: 20px 0;
-    font-size: 18px;
-    color: #98989f;
-}
-
 .page {
-    margin: auto;
+    margin: 0 auto;
+    padding: 20px 0;
+}
+
+.section-title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    color: var(--color-text-main);
+    border-bottom: 2px solid var(--vp-c-brand-light);
+    display: inline-block;
+    padding-bottom: 5px;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--color-text-light);
+    font-size: 1.1rem;
+}
+
+.portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+}
+
+.portfolio-card {
+    background: var(--vp-c-bg-soft);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid transparent;
+    height: 100%;
+}
+
+.portfolio-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(52, 81, 178, 0.1);
+    background: white;
+}
+
+/* Dark mode adjustment for hover bg */
+:global(.dark) .portfolio-card:hover {
+    background: #2f2f3a;
+    border-color: var(--vp-c-brand-light);
+}
+
+.card-header {
+    margin-bottom: 12px;
+}
+
+.project-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+}
+
+.project-title:hover {
+    color: var(--vp-c-brand-dark);
+}
+
+.external-icon {
+    font-size: 0.9em;
+    opacity: 0.7;
+}
+
+.desc {
+    color: var(--color-text-light);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    flex-grow: 1;
+    /* Pushes footer down */
+}
+
+.tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.tech-tag {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background-color: rgba(52, 81, 178, 0.1);
+    color: var(--vp-c-brand);
+    transition: background-color 0.2s;
+}
+
+.portfolio-card:hover .tech-tag {
+    background-color: rgba(52, 81, 178, 0.15);
+}
+
+.card-footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    padding-top: 15px;
+    margin-top: auto;
+}
+
+.github-link {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+    font-weight: 500;
+}
+
+.github-link:hover {
+    color: var(--vp-c-brand);
+    text-decoration: none;
 }
 </style>
