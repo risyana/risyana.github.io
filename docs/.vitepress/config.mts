@@ -8,8 +8,8 @@ export default defineConfig({
     // https://vitepress.dev/reference/default-theme-config
     nav: [
       { text: 'Home', link: '/' },
-      { text: 'Skills & Competencies', link: '/skills' },
       { text: 'Professional Experience', link: '/work-experience' },
+      { text: 'Skills & Competencies', link: '/skills' },
       { text: 'Project Portfolio', link: '/portfolio' },
     ],
 
