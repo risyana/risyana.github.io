@@ -16,7 +16,7 @@ const workExperiences: WorkExperience[] = [
         position: 'Frontend Developer',
         start_date: '2022',
         end_date: 'Current',
-        summary: '3+ years',
+        summary: '4+ years',
     },
     {
         company: 'Metranet by Telkom Indonesia',
