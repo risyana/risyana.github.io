@@ -15,6 +15,11 @@
     "vitepress": "^1.6.3"
   },
   "dependencies": {
-    "firebase": "^11.9.1"
+    "firebase": "^13.5.1"
+  },
+  "overrides": {
+    "vitepress": {
+      "vite": "^6.4.6"
+    }
   }
 }
