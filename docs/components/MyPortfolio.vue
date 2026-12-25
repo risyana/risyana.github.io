@@ -1,208 +1,171 @@
-<script lang="ts" setup>
-import { onMounted, ref } from 'vue';
-import { getDatabase, ref as dbRef, onValue } from "firebase/database";
-import firebaseApp from '../firebase';
-
-interface Portfolio {
-    name: string;
-    url: string;
-    desc: string;
-    tech: string;
-    github: string;
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+const props = defineProps<{ compact?: boolean }>()
+interface Project {
+  name: string
+  tech?: string
+  desc?: string
+  github?: string
+  url?: string
+  hidden?: boolean | number
 }
-
-const portfolios = ref<Portfolio[]>([]);
-const isFetching = ref(false);
-
-function fetchDataPortfoliosOnce(ref: ReturnType<typeof dbRef>) {
-    isFetching.value = true;
-    onValue(ref, (data) => {
-        const val = data.val();
-        if (val) {
-            let arr = Array.isArray(val) ? val : Object.values(val);
-            // Sort descending by name (or change to another property if needed)
-            arr = arr.sort((a, b) => a.name.localeCompare(b.name));
-            portfolios.value = arr;
-        } else {
-            portfolios.value = [];
-        }
-        isFetching.value = false;
-    }, (error) => {
-        console.log(error);
-        isFetching.value = false;
-    });
+const selected = [
+  "Conway's Game of Life",
+  'Markdown Previewer',
+  'Pomodoro Clock App',
+]
+const descriptions = [
+  'A cellular automaton built with React, based on John Conway’s rules.',
+  'Write Markdown and preview the formatted text side by side.',
+  'A focus timer for alternating work sessions and breaks.',
+]
+const projects = ref<Project[]>([])
+const loading = ref(true)
+const failed = ref(false)
+const cards = computed(() => {
+  const ordered = projects.value
+    .map((p) => ({ ...p, cover: selected.indexOf(p.name) }))
+    .sort(
+      (a, b) =>
+        (a.cover < 0 ? 3 : a.cover) - (b.cover < 0 ? 3 : b.cover) ||
+        a.name.localeCompare(b.name),
+    )
+  return props.compact ? ordered.slice(0, 3) : ordered
+})
+let stop: (() => void) | undefined
+let disposed = false
+let timeout: ReturnType<typeof setTimeout>
+function error() {
+  loading.value = false
+  failed.value = true
+  clearTimeout(timeout)
+  stop?.()
 }
-
-onMounted(() => {
-    const db = getDatabase(firebaseApp);
-    const dbPortfolios = dbRef(db, 'portfolio');
-    fetchDataPortfoliosOnce(dbPortfolios);
-});
+async function load() {
+  loading.value = true
+  failed.value = false
+  try {
+    const [{ getDatabase, ref: dbRef, onValue }, { default: app }] =
+      await Promise.all([import('firebase/database'), import('../firebase')])
+    if (disposed) return
+    timeout = setTimeout(error, 15000)
+    stop = onValue(
+      dbRef(getDatabase(app), 'portfolio'),
+      (snapshot) => {
+        clearTimeout(timeout)
+        projects.value = Object.values<Project>(snapshot.val() || {}).filter(
+          (p) => p && !p.hidden && typeof p.name === 'string',
+        )
+        loading.value = false
+      },
+      error,
+    )
+  } catch {
+    error()
+  }
+}
+onMounted(load)
+onUnmounted(() => {
+  disposed = true
+  clearTimeout(timeout)
+  stop?.()
+})
+const valid = (url?: string) => url && /^https?:\/\//i.test(url)
 </script>
-
 <template>
-    <main class="page">
-        <h3 class="section-title">Project Portfolio</h3>
-
-        <div v-if="isFetching" class="loading">
-            <span class="loader"></span> Loading projects...
-        </div>
-
-        <div v-else class="portfolio-grid">
-            <div class="portfolio-card animate-fade-up" v-for="(portfolio, index) in portfolios" :key="portfolio.name"
-                :style="{ animationDelay: `${index * 100}ms` }">
-                <div class="card-header">
-                    <a class="project-title" target="_blank" :href="portfolio.url">
-                        {{ portfolio.name }}
-                        <span class="external-icon">↗</span>
-                    </a>
-                </div>
-
-                <p class="desc">{{ portfolio.desc }}</p>
-
-                <div class="tech-stack">
-                    <span class="tech-tag" v-for="(tech, idx) in portfolio.tech.split(',')" :key="idx">
-                        {{ tech.trim() }}
-                    </span>
-                </div>
-
-                <div class="card-footer">
-                    <a :href="portfolio.github" target="_blank" class="github-link">
-                        <span class="icon-github"></span> View Code
-                    </a>
-                </div>
-            </div>
-        </div>
-    </main>
+  <p v-if="loading" role="status">Loading projects…</p>
+  <div v-else-if="failed" role="alert">
+    <p>Projects couldn’t be loaded.</p>
+    <button @click="load">Try again</button>
+  </div>
+  <p v-else-if="!cards.length">No published projects yet.</p>
+  <div v-else class="grid">
+    <article v-for="p in cards" :key="p.name" class="card">
+      <div
+        v-if="p.cover >= 0"
+        class="cover"
+        :class="'c' + p.cover"
+        aria-hidden="true"
+      >
+        <svg
+          viewBox="0 0 180 120"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <g v-if="p.cover === 0">
+            <template
+              v-for="(
+                cell, j
+              ) in '0100101010010010110101001011001100101011001010010'"
+              :key="j"
+            >
+              <rect
+                v-if="cell === '1'"
+                :x="34 + (j % 7) * 16"
+                :y="5 + Math.floor(j / 7) * 16"
+                width="13"
+                height="13"
+                rx="3"
+                fill="currentColor"
+              />
+            </template>
+          </g>
+          <g v-else-if="p.cover === 1">
+            <rect x="8" y="10" width="164" height="100" rx="7" />
+            <path
+              d="M8 30h164M88 30v80M22 49h48M22 61h32M22 73h41M104 77h51M104 88h30"
+            />
+            <text
+              x="103"
+              y="65"
+              fill="currentColor"
+              stroke="none"
+              font-size="24"
+            >
+              Aa
+            </text>
+          </g>
+          <g v-else>
+            <circle cx="90" cy="60" r="52" opacity=".25" />
+            <circle
+              cx="90"
+              cy="60"
+              r="52"
+              stroke-width="5"
+              stroke-dasharray="230 330"
+              transform="rotate(-90 90 60)"
+            />
+            <text
+              x="90"
+              y="68"
+              text-anchor="middle"
+              font-size="25"
+              stroke="none"
+              fill="currentColor"
+            >
+              25:00
+            </text>
+          </g>
+        </svg>
+      </div>
+      <h3>{{ p.name }}</h3>
+      <p>{{ descriptions[p.cover] || p.desc }}</p>
+      <div>
+        <span
+          class="tag"
+          v-for="tag in p.tech
+            ?.replace(/reactjs/gi, 'React')
+            .replace(/jquery/gi, 'jQuery')
+            .split(/, */)"
+          :key="tag"
+          >{{ tag }}</span
+        >
+      </div>
+      <div class="project-links">
+        <a v-if="valid(p.github)" :href="p.github">Source code ↗</a
+        ><a v-if="valid(p.url)" :href="p.url">Visit project ↗</a>
+      </div>
+    </article>
+  </div>
 </template>
-
-<style scoped>
-.page {
-    margin: 0 auto;
-    padding: 20px 0;
-}
-
-.section-title {
-    font-size: 1.8rem;
-    font-weight: 600;
-    margin-bottom: 2rem;
-    color: var(--color-text-main);
-    border-bottom: 2px solid var(--vp-c-brand-light);
-    display: inline-block;
-    padding-bottom: 5px;
-}
-
-.loading {
-    text-align: center;
-    padding: 40px;
-    color: var(--color-text-light);
-    font-size: 1.1rem;
-}
-
-.portfolio-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 24px;
-}
-
-.portfolio-card {
-    background: var(--vp-c-bg-soft);
-    border-radius: var(--radius-md);
-    padding: 24px;
-    box-shadow: var(--shadow-sm);
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    display: flex;
-    flex-direction: column;
-    border: 1px solid transparent;
-    height: 100%;
-}
-
-.portfolio-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-hover);
-    border-color: rgba(52, 81, 178, 0.1);
-    background: white;
-}
-
-/* Dark mode adjustment for hover bg */
-:global(.dark) .portfolio-card:hover {
-    background: #2f2f3a;
-    border-color: var(--vp-c-brand-light);
-}
-
-.card-header {
-    margin-bottom: 12px;
-}
-
-.project-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--color-primary);
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: color 0.2s;
-}
-
-.project-title:hover {
-    color: var(--vp-c-brand-dark);
-}
-
-.external-icon {
-    font-size: 0.9em;
-    opacity: 0.7;
-}
-
-.desc {
-    color: var(--color-text-light);
-    font-size: 0.95rem;
-    line-height: 1.6;
-    margin-bottom: 20px;
-    flex-grow: 1;
-    /* Pushes footer down */
-}
-
-.tech-stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-.tech-tag {
-    font-size: 0.75rem;
-    font-weight: 500;
-    padding: 4px 10px;
-    border-radius: 20px;
-    background-color: rgba(52, 81, 178, 0.1);
-    color: var(--vp-c-brand);
-    transition: background-color 0.2s;
-}
-
-.portfolio-card:hover .tech-tag {
-    background-color: rgba(52, 81, 178, 0.15);
-}
-
-.card-footer {
-    border-top: 1px solid rgba(0, 0, 0, 0.05);
-    padding-top: 15px;
-    margin-top: auto;
-}
-
-.github-link {
-    font-size: 0.9rem;
-    color: var(--color-text-light);
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: color 0.2s;
-    font-weight: 500;
-}
-
-.github-link:hover {
-    color: var(--vp-c-brand);
-    text-decoration: none;
-}
-</style>
