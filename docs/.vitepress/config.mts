@@ -1,22 +1,20 @@
 import { defineConfig } from 'vitepress'
-
-// https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: "Eka Risyana",
-  description: "Personal web",
+  title: 'Eka Risyana',
+  description:
+    'Frontend developer at Mekari building responsive interfaces with Vue.js.',
+  appearance: 'dark',
+  head: [['link', { rel: 'icon', href: '/favicon.svg' }]],
   themeConfig: {
-    // https://vitepress.dev/reference/default-theme-config
     nav: [
-      { text: 'Home', link: '/' },
-      { text: 'Professional Experience', link: '/work-experience' },
-      { text: 'Skills & Competencies', link: '/skills' },
-      { text: 'Project Portfolio', link: '/portfolio' },
+      { text: 'Home', link: '/', file: 'index.md' },
+      {
+        text: 'Experience',
+        link: '/work-experience',
+        file: 'work-experience.md',
+      },
+      { text: 'Skills', link: '/skills', file: 'skills.md' },
+      { text: 'Portfolio', link: '/portfolio', file: 'portfolio.md' },
     ],
-
-    sidebar: [],
-
-    socialLinks: [
-      { icon: 'github', link: 'https://github.com/risyana' }
-    ]
-  }
+  },
 })
