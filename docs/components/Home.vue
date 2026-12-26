@@ -130,6 +130,10 @@ const sections = [
         product teams to turn ideas into interfaces that are easy to use and
         maintain.
       </p>
+      <p>
+        I also use coding agents in my daily work. Before I ask an agent to
+        change code, I share the relevant context and work through a plan.
+      </p>
     </div>
   </section>
   <section v-for="(item, index) in sections" :key="item.id" :id="item.id">
