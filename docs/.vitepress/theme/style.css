@@ -453,6 +453,7 @@ main {
   }
   summary:after {
     grid-area: 2/2;
+    justify-self: end;
   }
   .hero h1 {
     font-size: 12vw;
