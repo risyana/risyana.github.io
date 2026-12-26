@@ -24,12 +24,26 @@ const hero=`<div class=hero><div><small><span class=dot></span>Currently at Meka
 <path d="m122 145 118-65 118 65-118 65Z" stroke="#98fdd0" opacity=".3" fill="none"/>
 <path d="m209 126-35 19 35 19m62-38 35 19-35 19m-14-48-34 58" fill="none" stroke="#bcffda" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
 <g fill="currentColor"><circle cx="50" cy="229" r="4"/><circle cx="428" cy="228" r="4"/><circle cx="240" cy="25" r="4"/></g></svg></div></div>`
-const about=`<section class=split><div><small>01 / About</small><h2>From ERP<br>to frontend<em>.</em></h2></div><div><p>I started out as an ERP consultant at Fujitsu Indonesia. In 2019, I moved into frontend development at Metranet, working on Vutura and ChatAja.</p><p>Today I work on Talenta at Mekari. I collaborate with designers and product teams to turn ideas into interfaces that are easy to use and maintain.</p></div></section>`
+const about=`<section id=about class=split><div><small>01 / About</small><h2>From ERP<br>to frontend<em>.</em></h2></div><div><p>I started out as an ERP consultant at Fujitsu Indonesia. In 2019, I moved into frontend development at Metranet, working on Vutura and ChatAja.</p><p>Today I work on Talenta at Mekari. I collaborate with designers and product teams to turn ideas into interfaces that are easy to use and maintain.</p><p>I also use coding agents in my daily work. Before I ask an agent to change code, I share the relevant context and work through a plan.</p></div></section>`
 const jobs=[['2022 — Present','Mekari','Frontend Developer','I work on Talenta with the frontend, product and design teams.'],['2019 — 2021','Metranet','Frontend Developer','I worked on Vutura and ChatAja at Metranet by Telkom Indonesia.'],['2013 — 2019','Fujitsu Indonesia','ERP Consultant','I spent six years in ERP consulting before moving into frontend development.']]
 const work=jobs.map(([date,name,role,text])=>`<details ${page==='experience'?'open':''}><summary><span>${date}</span><b>${name}</b><i>${role}</i></summary><p>${text}</p></details>`).join('')
 const tags=a=>a.map(x=>'<span class=tag>'+x+'</span>').join('')
-const skills=[['Frontend','Vue.js,Nuxt,Vuex,Vuetify,React,JavaScript,HTML,CSS,Sass'],['Data & backend','Node.js,Express,Firebase,SQL,MySQL,Oracle,SQLite,REST APIs'],['Tools & testing','Git,SVN,Jest,Docker,Jira,Trello,AI coding assistants'],['Visualization','D3.js,Highcharts,Responsive web design'],['Collaboration','Communication,Teamwork,Leadership'],['Work habits','Problem solving,Time management,Adaptability']]
-const stack='<div class=grid>'+skills.slice(0,page==='home'?3:6).map(([title,list],i)=>`<div class=card><small>/ 0${i+1}</small><h3>${title}</h3><div>${tags(list.split(','))}</div></div>`).join('')+'</div>'
+const skills=[['Frontend','Vue.js,Nuxt,Vuex,Vuetify,React,JavaScript,HTML,CSS,Sass'],['Data & backend','Node.js,Express,Firebase,SQL,MySQL,Oracle,SQLite,REST APIs'],['Tools & testing','Git,SVN,Jest,Docker,Jira,Trello'],['Visualization','D3.js,Highcharts,Responsive web design'],['Collaboration','Communication,Teamwork,Leadership'],['Work habits','Problem solving,Time management,Adaptability']]
+const compact=page==='home'
+const tools=['Claude Code','GitHub Copilot','Codex']
+const workflows=['Planning mode','Context engineering','Custom instructions','Reusable skills','MCP integrations','Multi-agent orchestration','Code review','Debugging','Refactoring','Test generation']
+const spark=`<svg aria-hidden="true" width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13 5Q14 16 24 17Q14 18 13 29Q12 18 2 17Q12 16 13 5ZM25 2Q25 8 31 8Q25 8 25 14Q25 8 19 8Q25 8 25 2Z"/></svg>`
+const aiCard=`<article class="card ai" id="ai">
+<div class="row"><small>/ 04</small>${spark}</div>
+<h3>AI-Assisted ${compact?'':'&amp; Agentic '}Development</h3>
+${compact?`<div>${tags(tools)}</div><a href="engineering.html?skills#ai">See how I work →</a>`:
+`<p>Claude Code is my primary coding agent. I use it to explore a codebase, plan changes and draft tests. I review the diffs and decide which changes to keep.</p>
+<div class="ai-details"><div><small>Tools</small>
+<ul>${tools.map((tool,i)=>'<li>'+tool+['<span>Primary</span>','','<span>Exploring</span>'][i]+'</li>').join('')}</ul></div>
+<div><small>Development workflows</small><div>${tags(workflows)}</div></div></div>`}
+</article>`
+const skillCards=skills.map(([title,list],i)=>`<div class=card><small>/ 0${i<3?i+1:i+2}</small><h3>${title}</h3><div>${tags(list.split(','))}</div></div>`)
+const stack=`<div class="grid skill-grid ${compact?'compact':''}">${skillCards.slice(0,3).join('')}${aiCard}${compact?'':skillCards.slice(3).join('')}</div>`
 function cover(i){
 let shape=['0100101010010010110101001011001100101011001010010'.split('').map((n,j)=>n==='1'?'<rect x="'+(34+j%7*16)+'" y="'+(5+Math.floor(j/7)*16)+'" width="13" height="13" rx="3" fill="currentColor"/>':'').join(''),'<rect x="8" y="10" width="164" height="100" rx="7"/><path d="M8 30h164M88 30v80M22 49h48M22 61h32M22 73h41M104 77h51M104 88h30"/><text x="103" y="65" fill="currentColor" stroke="none" font-size="24">Aa</text>','<circle cx="90" cy="60" r="52" opacity=".25"/><circle cx="90" cy="60" r="52" stroke-width="5" stroke-dasharray="230 330" transform="rotate(-90 90 60)"/><text x="90" y="68" text-anchor="middle" font-size="25" stroke="none" fill="currentColor">25:00</text>'][i]
 return `<div class="cover c${i}" aria-hidden="true"><svg viewBox="0 0 180 120" fill="none" stroke="currentColor" stroke-width="2">${shape}</svg></div>`
